@@ -1,5 +1,7 @@
 import httpx
 
+
+
 def embed_text(text):
     
     response = httpx.post(

@@ -1,13 +1,15 @@
 import httpx
 from app.retrieve import retrieve_chunks
 
-def generate_answer(question):
-    retrieved_chunks = retrieve_chunks(question)
-    
+
+def generate_answer(question: str, evidence: list[dict]) -> str:
+    if not evidence:
+        return "I don't have any accessible knowledge that addresses this question."
+
     evidence_text = ""
-    for chunk in retrieved_chunks:
+    for chunk in evidence:
         evidence_text += f"[{chunk['filename']}]: {chunk['content']}\n\n"
-        
+
     prompt = f"""Answer the question using ONLY the evidence below.
 
 Evidence:
@@ -24,13 +26,18 @@ Answer concisely and mention which document the answer comes from.
         json={
             "model": "llama3.2:3b",
             "prompt": prompt,
-            "stream": False
+            "stream": False,
         },
         timeout=120.0,
     )
-    
-    answer = response.json()["response"]
-    return answer
+    response.raise_for_status()
+    return response.json()["response"]
+
+
+def answer_question(question: str) -> str:
+    retrieved_chunks = retrieve_chunks(question)
+    return generate_answer(question, retrieved_chunks)
+
 
 if __name__ == "__main__":
     question = "Why was PostgreSQL selected for Project Alpha?"
