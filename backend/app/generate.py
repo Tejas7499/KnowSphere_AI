@@ -1,6 +1,13 @@
 import httpx
 from app.retrieve import retrieve_chunks
 
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
+LLM_MODEL = os.getenv("LLM_MODEL")
+
 
 def generate_answer(question: str, evidence: list[dict]) -> str:
     if not evidence:
@@ -24,7 +31,7 @@ Answer concisely and mention which document the answer comes from.
     response = httpx.post(
         "http://localhost:11434/api/generate",
         json={
-            "model": "llama3.2:3b",
+            "model": LLM_MODEL,
             "prompt": prompt,
             "stream": False,
         },
